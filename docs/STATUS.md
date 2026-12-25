@@ -1,5 +1,12 @@
 # Status (2026-12-14)
 
+## DLSS Super Resolution, 26 December 2026
+
+- **What**: with `KZ_DLSS=1` the finished frame goes to NVIDIA DLSS at the flip and its picture, at the size of the window's, is shown (PC_SETTINGS.md). The renderer hands NGX pictures of its own: a copy of the frame made at the flip, and motion vectors and depth written by a compute pass (`gpu/dlss_mv.comp`) from the engine's velocity and depth of the post effects. Nothing of it may stop the game: whenever NGX cannot, the plain copy runs.
+- **The driver's NGX core does not start under Proton.** `nvngx.dll`, as the Linux driver ships it for Wine, does not get through its start-up there: asked to init it answers a failure (`0xBAD00002`, and `0xBAD0000C`, out of date, through the SDK's own wrapper), under UMU-Proton 11 and GE-Proton 11-19 alike, in a process with nothing else of ours in it (a probe that only asks it to start). A DLSS 5 layer for Linux (DLSS5VKLayer) found the same and runs its NGX in a helper of its own. So under Wine the port drives the feature DLL (`nvngx_dlss.dll`) itself, through the calls the core makes to it (Init_Ext, CreateFeature1, EvaluateFeature, ReleaseFeature, Shutdown1, PopulateParameters), and answers its one question about the program it runs in with the core's name. `KZ_DLSS_API=core` asks for the core anyway.
+- **A window smaller than the picture ended the game.** After the display had switched to a 1280x720 window, DLSS was asked for 3840x2160 into 1280x720: making the feature failed (0xBAD00005) and the next frame the process ended (code 5). Since then DLSS stands aside when the window's picture is not larger than the frame, when no preset fits, or when the feature cannot be made: the plain copy runs, and it is not asked again until the sizes change.
+- **Checked** on an RTX 5090 under UMU-Proton 11.0-2e (driver 620.73.04): 3840x2160 into 3840x2160 (DLAA), the first mission started from the menu, every frame upscaled (`evaluate` never failed), the frame rate at the 60 fps cap. DLSS's picture beside the engine's own: the same picture, anti-aliased by the network.
+- **Not yet**: 2560x1440 and 1920x1080 into 4K, and their speed against the plain copy (a free card is needed for both); SATURATION after the upscaling (for now DLSS stands aside while it is not 100 %); the way through the driver's core on Windows; a row in the menus, which would make it a setting instead of `KZ_DLSS`.
 ## 1.3.0 (31 December 2026)
 
 Issues 184, 185 (guard), 187, 188, 189, 191, 192. **Players build the game code again once** (184).
