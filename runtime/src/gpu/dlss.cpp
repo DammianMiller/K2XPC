@@ -6,7 +6,7 @@
 // effects keep them. The velocity is turned the way DLSS wants it: pixels of this frame's picture, from where the pixel is
 // now to where it was, the same walk FINAL of post_hd.cpp does for its blur.
 // Nothing here may stop the game: if the library, the extensions or NGX itself are missing, or NGX fails, dlss_present returns
-// nothing and the plain copy of vk.cpp runs, as if KZ_DLSS were not set.
+// nothing and the plain copy of vk.cpp runs, as if DLSS were switched off.
 #ifdef KZ_NGX_SDK
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -14,6 +14,7 @@
 #include <windows.h>
 #endif
 #include "dlss.h"
+#include "../port_settings.h"                          // the row DLSS: gfx_now(GFX_DLSS), and what DLSS can do in a run (DLSS_ABSENT ..)
 #include <functional>
 #include <vector>
 #ifdef KZ_NGX_SDK
@@ -46,7 +47,9 @@ static std::wstring exe_dir_of() { wchar_t p[MAX_PATH + 8]; GetModuleFileNameW(n
 static void dlss_log(const char* fmt, ...) { char text[1024]; va_list a; va_start(a, fmt); vsnprintf(text, sizeof text, fmt, a); va_end(a); kz_log("%s", text); }
 static void ngx_app_log(const char* msg, NVSDK_NGX_Logging_Level, NVSDK_NGX_Feature) { if (msg) kz_log("ngx: %s", msg); }
 
-bool dlss_on() { static const bool on = [] { const char* e = getenv("KZ_DLSS"); return e && *e != '0'; }(); return on; }
+// DLSS was chosen for this run when the program started: KZ_DLSS=1, or the row DLSS of the menus (port_settings.txt, read before the instance is made).
+// NGX's extensions belong to the instance and the device from their creation, so the row switched on later works at once only in such a run (DLSS_NOW).
+bool dlss_on() { static const bool on = [] { const char* e = getenv("KZ_DLSS"); return (e && *e != '0') || gfx_now(GFX_DLSS) != 0; }(); return on; }
 
 // ---- how NGX is reached. On Windows the SDK's own wrapper and the driver's core (nvngx.dll) run the feature, as in every
 // game. The core the Linux driver ships for Wine, the one Proton uses, does not get through its start-up there: asked to
@@ -147,7 +150,7 @@ static bool feature_load() {
     const char* way = getenv("KZ_DLSS_DLL"); std::wstring p = exe_dir_of() + L"\\nvngx_dlss.dll";
     if (way && *way) { int n = MultiByteToWideChar(CP_UTF8, 0, way, -1, nullptr, 0); p.assign((size_t)n, L'\0'); MultiByteToWideChar(CP_UTF8, 0, way, -1, p.data(), n); p.resize(n - 1); }
     feat = LoadLibraryW(p.c_str());
-    if (!feat) { dlss_log("dlss: %ls is not there (the DLSS feature DLL); KZ_DLSS is ignored", p.c_str()); return false; }
+    if (!feat) { dlss_log("dlss: %ls is not there (the DLSS feature DLL); DLSS is ignored", p.c_str()); return false; }
     if (!answer_as_core(feat)) dlss_log("dlss: the feature DLL does not ask for its program's name; it may refuse to run");
     auto api_version = (unsigned long long (NVSDK_CONV *)())GetProcAddress(feat, "NVSDK_NGX_GetAPIVersion");
     if (api_version) feat_ver = (NVSDK_NGX_Version)api_version();
@@ -155,7 +158,7 @@ static bool feature_load() {
     ask_dev = (decltype(ask_dev))GetProcAddress(feat, "NVSDK_NGX_VULKAN_GetFeatureDeviceExtensionRequirements");
     ask_support = (decltype(ask_support))GetProcAddress(feat, "NVSDK_NGX_VULKAN_GetFeatureRequirements");
     ok = ask_inst && ask_dev;
-    if (!ok) dlss_log("dlss: the DLSS feature DLL cannot say what it needs; KZ_DLSS is ignored");
+    if (!ok) dlss_log("dlss: the DLSS feature DLL cannot say what it needs; DLSS is ignored");
     return ok;
 }
 static bool requirements() {                                   // once, before the instance: which way, and what that way needs of it
@@ -167,7 +170,7 @@ static bool requirements() {                                   // once, before t
     else { ask_inst = NVSDK_NGX_VULKAN_GetFeatureInstanceExtensionRequirements; ask_dev = NVSDK_NGX_VULKAN_GetFeatureDeviceExtensionRequirements; ask_support = NVSDK_NGX_VULKAN_GetFeatureRequirements; }
     NVSDK_NGX_FeatureDiscoveryInfo fdi = discovery(); u32 n = 0; VkExtensionProperties* p = nullptr;
     NVSDK_NGX_Result r = ask_inst(&fdi, &n, &p);
-    if (NVSDK_NGX_FAILED(r) || !p) { dlss_log("dlss: NGX could not be asked what it needs (%d); KZ_DLSS is ignored", (int)r); return false; }
+    if (NVSDK_NGX_FAILED(r) || !p) { dlss_log("dlss: NGX could not be asked what it needs (%d); DLSS is ignored", (int)r); return false; }
     for (u32 k = 0; k < n; k++) req_inst.push_back(p[k].extensionName);
     return req_ok = true;
 }
@@ -181,10 +184,10 @@ void dlss_device_ext(std::vector<const char*>& ext, const std::function<bool(con
     if (!dlss_on() || !requirements()) return;
     NVSDK_NGX_FeatureDiscoveryInfo fdi = discovery(); u32 n = 0; VkExtensionProperties* p = nullptr;
     NVSDK_NGX_Result r = ask_dev(vk.inst, vk.phys, &fdi, &n, &p);
-    if (NVSDK_NGX_FAILED(r) || !p) { dlss_log("dlss: NGX could not be asked what it needs on this card (%d); KZ_DLSS is ignored", (int)r); return; }
+    if (NVSDK_NGX_FAILED(r) || !p) { dlss_log("dlss: NGX could not be asked what it needs on this card (%d); DLSS is ignored", (int)r); return; }
     for (u32 k = 0; k < n; k++) req_dev.push_back(p[k].extensionName);
     std::string miss; for (auto& e : req_dev) if (!has(e.c_str())) { if (!miss.empty()) miss += ", "; miss += e; }
-    if (!miss.empty()) { dlss_log("dlss: the driver does not have the extensions NGX needs (missing: %s); KZ_DLSS is ignored", miss.c_str()); return; }
+    if (!miss.empty()) { dlss_log("dlss: the driver does not have the extensions NGX needs (missing: %s); DLSS is ignored", miss.c_str()); return; }
     for (auto& e : req_dev) {
         ext.push_back(e.c_str());
         if (e == VK_KHR_EXTERNAL_MEMORY_WIN32_EXTENSION_NAME) dlss_export = true;
@@ -234,7 +237,7 @@ static void retired_sweep() {
 static std::atomic<bool> live{ true };
 static Image* color_copy; static VkFormat color_fmt; static u32 color_w, color_h;
 bool dlss_flip(Image* src, VkRect2D rect) {
-    if (!dlss_on() || !vk.dlss || !live) return false;
+    if (!gfx_now(GFX_DLSS) || !vk.dlss || !live) return false;     // the row OFF in the menu: the plain copy, from this frame on
     Image* depth = nullptr, *speed = nullptr; u32 w = 0, h = 0; if (!post_dlss_inputs(depth, speed, w, h)) return false;
     if (!color_copy || color_w != rect.extent.width || color_h != rect.extent.height || color_fmt != src->fmt) {
         image_release(color_copy);
@@ -291,18 +294,18 @@ static bool try_init() {
         shutdown1 = (decltype(shutdown1))GetProcAddress(feat, "NVSDK_NGX_VULKAN_Shutdown1");
         using InitExt = NVSDK_NGX_Result (NVSDK_CONV *)(unsigned long long, const wchar_t*, VkInstance, VkPhysicalDevice, VkDevice, NVSDK_NGX_Version, const NVSDK_NGX_Parameter*);   // the "snippet" start, as the core calls it
         auto start = (InitExt)GetProcAddress(feat, "NVSDK_NGX_VULKAN_Init_Ext");
-        if (!start || !create1 || !evaluate || !release || !shutdown1) { live = false; dlss_log("dlss: the feature DLL lacks a call its core would make to it; KZ_DLSS is ignored"); return false; }
+        if (!start || !create1 || !evaluate || !release || !shutdown1) { live = false; dlss_log("dlss: the feature DLL lacks a call its core would make to it; DLSS is ignored"); return false; }
         dlss_log("dlss: asking the feature DLL to start on this device (API version %#x)", (unsigned)feat_ver);
         // the DLL's own API version first; the one of the SDK headers next, for a DLL that expects the newer protocol
         NVSDK_NGX_Result r = NVSDK_NGX_Result_FAIL_NotInitialized;
         for (NVSDK_NGX_Version v : { feat_ver, (NVSDK_NGX_Version)NVSDK_NGX_Version_API }) { r = start(APP_ID, ngx_dir, vk.inst, vk.phys, vk.dev, v, nullptr); if (NVSDK_NGX_SUCCEED(r)) break; }
-        if (NVSDK_NGX_FAILED(r)) { live = false; dlss_log("dlss: the feature DLL would not start (%d); KZ_DLSS is ignored", (int)r); return false; }
+        if (NVSDK_NGX_FAILED(r)) { live = false; dlss_log("dlss: the feature DLL would not start (%d); DLSS is ignored", (int)r); return false; }
         params = new Params;
         if (populate) { cap = new Params; if (NVSDK_NGX_FAILED(populate(cap))) { delete (Params*)cap; cap = nullptr; } }   // NGX's own optimal settings, when the DLL tells them
         ready = true; dlss_log("dlss: NGX ready through the feature DLL%s", cap ? " (its optimal settings are known)" : ""); return true;
     }
     for (auto n : { L"nvngx.dll", L"_nvngx.dll" }) if (!ngx_lib_test) ngx_lib_test = LoadLibraryW(n);
-    if (!ngx_lib_test) { live = false; dlss_log("dlss: nvngx.dll is not there (the driver's NGX runtime); KZ_DLSS is ignored"); return false; }
+    if (!ngx_lib_test) { live = false; dlss_log("dlss: nvngx.dll is not there (the driver's NGX runtime); DLSS is ignored"); return false; }
     FreeLibrary(ngx_lib_test); ngx_lib_test = nullptr;                               // the wrapper loads the core itself, in its own way
     dlss_paths();
     static wchar_t const* paths[2] = { nullptr, nullptr }; static std::wstring exe_dir;
@@ -441,6 +444,7 @@ void dlss_shutdown() {
     if (ready) shutdown1(vk.dev); ready = false;
 }
 }                                                      // namespace rsx
+int dlss_run() { return rsx::vk.dlss ? DLSS_NOW : DLSS_NEXT_START; } // outside rsx, as gpu_integrated is: port_settings.cpp asks
 #else                                                  // no NGX SDK at hand: KZ_DLSS does nothing, the plain blit runs
 namespace rsx {
 bool dlss_on() { return false; }
@@ -452,4 +456,5 @@ bool dlss_flip(Image*, VkRect2D) { return false; }
 Image* dlss_present(VkCommandBuffer, const DlssIn&, u32, u32, u64) { return nullptr; }
 void dlss_shutdown() {}
 }
+int dlss_run() { return DLSS_ABSENT; }
 #endif

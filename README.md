@@ -125,8 +125,8 @@ Since 1.3.0 that is up to 39 % more than before, thanks to the speed work of [@A
 - Character detail: 100 % to 300 %, soldiers keep their detailed models farther away.
 - Saturation: 0 % to 200 %, 100 % is the original picture.
 - HDR for HDR screens, with its own brightness and highlights. Off by default.
-- DLSS Super Resolution on NVIDIA RTX cards: the game draws a smaller picture and DLSS builds it up to the size of your screen.
-  It needs NVIDIA's `nvngx_dlss.dll` beside the program and `KZ_DLSS=1` when it starts (PC_SETTINGS.md).
+- DLSS Super Resolution on NVIDIA RTX cards: with RESOLUTION below the size of your screen, the game draws the smaller picture and DLSS builds it up to the screen's size (DISPLAY: DLSS).
+  It needs NVIDIA's `nvngx_dlss.dll` beside the program (PC_SETTINGS.md).
 - Field of view, weapon field of view and aiming field of view, also at mounted guns and in the exoskeleton.
 - An FPS counter, simple or detailed (1 % low, longest frame, frame graph), drawn in the style of the game's menus.
 

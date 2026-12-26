@@ -57,7 +57,7 @@ target_compile_definitions(kz_gpu PUBLIC KZ_RUNTIME)
 # DLSS Super Resolution (KZ_DLSS=1): NVIDIA NGX through the static wrapper of its SDK (https://github.com/NVIDIA/DLSS).
 # KZ_NGX_SDK is the SDK's root, with include/ and lib/Windows_x86_64/. The wrapper needs a C runtime and the system libraries
 # its loader uses (registry, driver-store lookups), so it hangs off the renderer's link. Without the SDK, dlss.cpp compiles
-# to a stub and KZ_DLSS does nothing.
+# to a stub, KZ_DLSS does nothing and the row DLSS cannot be switched on.
 set(KZ_NGX_SDK "" CACHE PATH "the NVIDIA NGX (DLSS) SDK's root, with include/ and lib/; DLSS Super Resolution is compiled in when it is set")
 if(KZ_NGX_SDK)
   target_include_directories(kz_gpu PRIVATE ${KZ_NGX_SDK}/include)
