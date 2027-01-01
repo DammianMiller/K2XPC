@@ -1,0 +1,27 @@
+0230:trace:loaddll:build_module Loaded L"Z:\\home\\dammian\\.local\\lib\\dlssnr\\helper\\dlssnr_helper.exe" at 00006FFFFD9E0000: native
+[... thousands of other trace lines ...]
+0230:warn:seh:dispatch_exception "[dlssnr] === dlssnr_helper starting ===\r\n"
+0230:trace:seh:dispatch_exception code=40010006 (DBG_PRINTEXCEPTION_C) flags=0 addr=00006FFFFFB9D987
+0230:trace:seh:dispatch_exception  info[0]=000000000000002A
+0230:trace:seh:dispatch_exception  info[1]=00000000006FD7E0
+0230:trace:seh:dispatch_exception rip=00006fffffb9d987 rsp=00000000006fd3e0 rbp=00000000006fd530 eflags=00000202
+0230:trace:seh:dispatch_exception rax=00000000006fd428 rbx=000000007ffc0000 rcx=00000000006fd400 rdx=0000000000000000
+0230:trace:seh:dispatch_exception rsi=0000000000006e5c rdi=000000000000745c  r8=00000000006fd7e0  r9=00000000006fd4f8
+0230:trace:seh:dispatch_exception r10=00000000006fd623 r11=00000000ffffffd7 r12=0000000000005c5c r13=000000000000225c
+0230:trace:seh:dispatch_exception r14=000000000000725c r15=00000000006fd809 mxcsr=00001f80 cs=0033 ss=002b
+0230:trace:seh:call_vectored_handlers calling handler at 00006FFFFD9F52B0 code=40010006 flags=0
+0230:warn:seh:dispatch_exception backtrace: --- Exception 0xc0000005.
+0230:trace:seh:dispatch_exception code=c0000005 (EXCEPTION_ACCESS_VIOLATION) flags=0 addr=00006FFFFD9F52D1
+0230:trace:seh:dispatch_exception  info[0]=0000000000000000
+0230:trace:seh:dispatch_exception  info[1]=FFFFFFFFBDA17630
+0230:trace:seh:dispatch_exception rip=00006ffffd9f52d1 rsp=00000000006fcc00 rbp=00000000006fcd30 eflags=00010206
+0230:trace:seh:dispatch_exception rax=0000000000037520 rbx=00006ffffd9f52b0 rcx=00000000006fcd50 rdx=0000000000037400
+0230:trace:seh:dispatch_exception rsi=000000007ffc0000 rdi=00006ffffff692d0  r8=0000000000000000  r9=0000000000000000
+0230:trace:seh:dispatch_exception r10=0000000000000000 r11=0000000000000246 r12=00006ffffff6d7e0 r13=000000000003a8d0
+0230:trace:seh:dispatch_exception r14=00000000006fd400 r15=000000000003a8d0 mxcsr=00001f80 cs=0033 ss=002b
+0230:trace:seh:call_vectored_handlers calling handler at 00006FFFFD9F52B0 code=c0000005 flags=0
+0230:warn:seh:dispatch_exception backtrace: --- Exception 0xc0000005.
+[... the loop repeats: 498 access violations on this thread ...]
+0230:trace:seh:dispatch_exception r14=00000000005047b0 r15=000000000003a8d0 mxcsr=00001f80 cs=0033 ss=002b
+0230:trace:seh:call_vectored_handlers calling handler at 00006FFFFD9F52B0 code=c0000005 flags=0
+0230:err:virtual:virtual_setup_exception stack overflow 3392 bytes addr 0x6ffffff30fe9 stack 0x5002c0 (0x500000-0x501000-0x700000)
