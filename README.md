@@ -202,7 +202,7 @@ M82 MAGAZINE FLIP is there too, also by [@Ash01Live](https://github.com/Ash01Liv
 
 ### DLC map packs (optional)
 
-**DLC NEEDS THE NEW [PS3 BINARY DECRYPTER V2](https://www.mediafire.com/file/v6i41vwurtrbkof/PS3_Binary_DecrypterV2.rar/file) TO WORK.** USA DLC decryption has been fixed
+**DLC NEEDS THE NEW [PS3 BINARY DECRYPTER V4](https://www.mediafire.com/file/cf695lwp9lh2elr/PS3_Binary_Decrypter_v4.rar/file) TO WORK.** USA DLC decryption has been fixed
 in it. **Asian DLC is not supported with this decrypter.**
 
 Decrypt these three files from your own map packs:
@@ -222,9 +222,9 @@ K2XPC does not decrypt or install anything. These third-party tools can, from yo
 
 - **[PyKG](https://github.com/AphelionWasTaken/PyKG)**: extracts the update packages (.pkg). On Steam Deck and Linux, get
   **[PyKG for Linux](https://github.com/AphelionWasTaken/PyKG/releases/download/v0.1.5/PyKG_Linux.zip)**.
-- **[PS3 Binary Decrypter V2](https://www.mediafire.com/file/v6i41vwurtrbkof/PS3_Binary_DecrypterV2.rar/file)** for Windows: decrypts the update's
+- **[PS3 Binary Decrypter V4](https://www.mediafire.com/file/cf695lwp9lh2elr/PS3_Binary_Decrypter_v4.rar/file)** for Windows: decrypts the update's
   EBOOT.BIN to EBOOT.elf, and the European and USA DLC files.
-- **[PS3 Decrypter for SteamOS](https://www.mediafire.com/file/7mwnq5s7z3acwgh/PS3Decrypter-SteamOS.zip/file)** for Steam Deck and
+- **[PS3 Binary Decrypter V4 for SteamOS](https://www.mediafire.com/file/b7gg8lemhnouiba/PS3_Binary_Decrypter_v4SteamOS.rar/file)** for Steam Deck and
   Linux: decrypts the update's EBOOT.BIN to EBOOT.elf.
 - **Or [RPCS3](https://rpcs3.net)**: install the updates in RPCS3, then use its *Utilities > Decrypt PS3 Binaries* on the EBOOT.BIN.
 
